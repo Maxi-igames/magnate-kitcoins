@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0d1117">
+
+<title>Magnate de Kitcoins Imperio</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
+  body { background-color: #0d1117; color: #ffffff; padding: 10px; padding-bottom: 70px; }
+  .card { background-color: #161b22; border: 1px solid #30363d; border-radius: 16px; padding: 13px; margin-bottom: 10px; }
+  .header { display: flex; justify-content: space-between; align-items: center; }
+  .company-info { display: flex; align-items: center; gap: 9px; }
+  .logo-box { width: 44px; height: 44px; border-radius: 12px; background: linear-gradient(135deg, #1f6feb, #00d2ff); display: flex; align-items: center; justify-content: center; font-size: 22px; cursor: pointer; }
+  .money-badge { background: #132a1c; color: #3fb950; border: 1px solid #2ea043; padding: 7px 11px; border-radius: 12px; font-weight: bold; font-size: 16px; text-align: right; }
+  .passive-txt { font-size: 11px; color: #8b949e; display: block; font-weight: normal; }
+  .sub-bar { display: flex; justify-content: space-between; background: #21262d; padding: 6px 10px; border-radius: 9px; margin-top: 8px; font-size: 11px; font-weight: bold; border: 1px solid #30363d; }
+  .nav { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; margin-bottom: 10px; }
+  .nav-btn { background: #21262d; color: #c9d1d9; border: none; padding: 9px 1px; border-radius: 8px; font-weight: bold; font-size: 10px; cursor: pointer; }
+  .nav-btn.active { background: #1f6feb; color: white; }
+  .coins-scroll { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 8px; }
+  .coin-btn { background: #21262d; border: 2px solid #30363d; color: white; padding: 7px 9px; border-radius: 11px; min-width: 85px; text-align: center; cursor: pointer; }
+  .coin-btn.selected { border-color: #58a6ff; background: #12263a; }
+  .chart-box { background: #0d1117; border: 1px solid #30363d; border-radius: 12px; padding: 9px; margin-bottom: 9px; }
+  .price-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
+  canvas { width: 100%; height: 120px; display: block; }
+  .quick-amounts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-bottom: 9px; }
+  .amt-btn { background: #21262d; color: white; border: 1px solid #30363d; padding: 8px; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 12px; }
+  .trade-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+  .btn-buy { background: #238636; color: white; border: none; padding: 12px; border-radius: 10px; font-weight: bold; font-size: 14px; }
+  .btn-sell { background: #da3633; color: white; border: none; padding: 12px; border-radius: 10px; font-weight: bold; font-size: 14px; }
+  .holding-bar { background: #21262d; padding: 9px; border-radius: 9px; margin-top: 9px; display: flex; justify-content: space-between; font-size: 12px; }
+  .rank-row { display: flex; justify-content: space-between; align-items: center; background: #21262d; padding: 8px 11px; border-radius: 9px; margin-bottom: 5px; font-size: 12px; }
+  .rank-row.me { background: #12263a; border: 1px solid #58a6ff; }
+  .upg-item { display: flex; justify-content: space-between; align-items: center; background: #21262d; padding: 10px; border-radius: 11px; margin-bottom: 7px; font-size: 12px; }
+  .buy-upg { background: #238636; color: white; border: none; padding: 7px 10px; border-radius: 8px; font-weight: bold; font-size: 11px; }
+  .gold-btn { background: #e3b341; color: #000; border: none; padding: 7px 11px; border-radius: 8px; font-weight: bold; font-size: 12px; }
+  .dark-card { background: #120d16; border: 1px solid #8957e5; }
+  .dark-btn { background: #8957e5; color: white; border: none; padding: 8px 12px; border-radius: 8px; font-weight: bold; font-size: 11px; }
+  .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 12px; }
+  .stat-box { background: #21262d; padding: 9px; border-radius: 10px; text-align: center; font-size: 12px; }
+  .chat-box { height: 220px; overflow-y: auto; background: #0d1117; border: 1px solid #30363d; border-radius: 11px; padding: 9px; margin-bottom: 8px; display: flex; flex-direction: column; gap: 7px; }
+  .msg { background: #21262d; padding: 8px 10px; border-radius: 9px; font-size: 12px; line-height: 1.3; }
+  .msg.me { background: #12263a; border-left: 3px solid #58a6ff; }
+  .msg.bot-angry { border-left: 3px solid #f85149; }
+  .msg.bot-friendly { border-left: 3px solid #3fb950; }
+  .chat-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-bottom: 7px; }
+  .quick-chat-btn { background: #21262d; border: 1px solid #30363d; color: #c9d1d9; padding: 6px 4px; border-radius: 7px; font-size: 11px; font-weight: bold; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="header">
+      <div class="company-info">
+        <div class="logo-box" onclick="verTab('empresa', document.querySelectorAll('.nav-btn')[6])">🏢</div>
+        <div>
+          <div style="font-weight: bold; font-size: 15px;" id="companyName">Maximo Corp</div>
+          <div style="font-size: 11px; color: #58a6ff;" onclick="editarEmpresa()">✏️ Editar | Top: <b id="myRankBadge">#1</b></div>
+        </div>
+      </div>
+      <div class="money-badge">
+        <span id="moneyDisplay">$1.00M</span>
+        <span class="passive-txt" id="passiveDisplay">+$0/seg</span>
+      </div>
+    </div>
+    <div class="sub-bar">
+      <span style="color:#e3b341;">🪙 Oro: <b id="goldDisplay">5</b></span>
+      <span style="color:#58a6ff;">⚡ Mult: <b id="multDisplay">1.0x</b></span>
+      <span style="color:#3fb950;" id="calendarDisplay">📅 Sem 1 • Día 1</span>
+    </div>
+  </div>
+  <div class="nav">
+    <button class="nav-btn active" onclick="verTab('mercado', this)">📈 Bolsa</button>
+    <button class="nav-btn" onclick="verTab('misiones', this)">📋 Misión</button>
+    <button class="nav-btn" onclick="verTab('clan', this)">🛡️ Clan</button>
+    <button class="nav-btn" onclick="verTab('oscuro', this)">🕶️ Negro</button>
+    <button class="nav-btn" onclick="verTab('chat', this)">💬 Chat</button>
+    <button class="nav-btn" onclick="verTab('ranking', this)">🏆 Top</button>
+    <button class="nav-btn" onclick="verTab('empresa', this)">👤 Perfil</button>
+  </div>
+    <div id="tab-mercado" class="card">
+    <div class="coins-scroll" id="coinsList"></div>
+    <div class="chart-box">
+      <div class="price-header">
+        <div><b id="coinTitle" style="color:#e3b341;">$ Kitcoin</b><div style="font-size:11px; color:#8b949e;" id="coinVol"></div></div>
+        <div style="text-align:right;"><div id="coinPrice" style="font-size:18px; font-weight:bold;">$1,000</div><div id="coinDiff" style="font-size:12px;">0%</div></div>
+      </div>
+      <canvas id="kitChart" width="320" height="120"></canvas>
+    </div>
+    <input type="number" id="investInput" value="100000" style="width:100%; background:#0d1117; border:1px solid #30363d; color:white; padding:9px; border-radius:9px; font-size:14px; font-weight:bold; margin-bottom:7px;">
+    <div class="quick-amounts">
+      <button class="amt-btn" onclick="setMonto(100000)">$100K</button>
+      <button class="amt-btn" onclick="setMonto(Math.floor(state.dinero / 2))">Mitad</button>
+      <button class="amt-btn" onclick="setMonto(Math.floor(state.dinero))">TODO</button>
+    </div>
+    <div class="trade-actions">
+      <button class="btn-buy" onclick="comprarKitcoin()">🟢 COMPRAR</button>
+      <button class="btn-sell" onclick="venderKitcoin()">🔴 VENDER TODO</button>
+    </div>
+    <div class="holding-bar">
+      <span>Tienes: <b id="ownedCoins" style="color:#e3b341;">0.00</b></span>
+      <span>Valor: <b id="ownedVal">$0</b> <span id="pnlText"></span></span>
+    </div>
+  </div>
+
+  <div id="tab-misiones" class="card hidden">
+    <h3 style="font-size:14px; color:#58a6ff; margin-bottom:6px;">🔄 Misiones Diarias (Se reinician cada Día)</h3>
+    <div id="dailyMissionsList" style="margin-bottom:12px;"></div>
+    <h3 style="font-size:14px; color:#3fb950; margin-bottom:6px;">🏆 Misiones de Carrera (Multiplicador Permanente)</h3>
+    <div id="careerMissionsList"></div>
+  </div>
+
+  <div id="tab-clan" class="card hidden">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <div>
+        <h3 style="font-size:16px; color:#e3b341;" id="clanNameDisplay">🛡️ Alianza Maximo</h3>
+        <small style="color:#8b949e;" onclick="editarClan()">✏️ Cambiar nombre del Clan</small>
+      </div>
+      <div style="text-align:right;">
+        <div style="font-size:11px; color:#8b949e;">Poder de Clan</div>
+        <b style="color:#3fb950; font-size:14px;" id="clanPowerDisplay">$1.00M</b>
+      </div>
+    </div>
+    <div style="background:#21262d; padding:9px; border-radius:9px; margin-bottom:10px; font-size:12px; display:flex; justify-content:space-between; align-items:center;">
+      <span>🎁 Cofre Semanal (Día 7): <b style="color:#e3b341;" id="clanChestReward">+15 🪙</b></span>
+      <span style="color:#58a6ff;">Miembros: <b id="clanCount">1/8</b></span>
+    </div>
+    <div style="display:flex; gap:6px; margin-bottom:10px;">
+      <select id="recruitSelect" style="flex:1; background:#0d1117; color:white; border:1px solid #30363d; padding:8px; border-radius:8px; font-size:12px;"></select>
+      <button onclick="reclutarBot()" class="buy-upg">🤝 Reclutar ($500K)</button>
+    </div>
+    <div id="clanMembersList"></div>
+  </div>
+
+  <div id="tab-oscuro" class="card dark-card hidden">
+    <div id="darkLockedView" style="text-align:center; padding:25px 10px;">
+      <div style="font-size:42px; margin-bottom:8px;">🕶️</div>
+      <h3 style="color:#d2a8ff; margin-bottom:6px;">Mercado Negro Clandestino</h3>
+      <p style="font-size:12px; color:#8b949e; margin-bottom:14px;">Accede a hackers, robo de capital, noticias falsas y suerte ilegal.</p>
+      <button onclick="desbloquearMercadoNegro()" class="dark-btn" style="padding:12px 18px; font-size:13px;">🔓 Pagar Entrada ($500.00K)</button>
+    </div>
+    <div id="darkUnlockedView" class="hidden">
+      <h3 style="font-size:14px; color:#e3b341; margin-bottom:8px;">🍀 Suerte Ilegal en Kitcoin (Pump 15s)</h3>
+      <div style="display:flex; gap:6px; margin-bottom:12px;">
+        <select id="luckCoinSelect" style="flex:1; background:#0d1117; color:white; border:1px solid #30363d; padding:8px; border-radius:8px; font-size:12px;">
+          <option value="0">KTC - Clásico</option><option value="1">KTB - Turbo</option><option value="2">KTM - Meme</option><option value="3">KTQ - Quantum</option><option value="4">KTX - Oscuro</option>
+        </select>
+        <button onclick="activarSuerteCoin()" class="dark-btn">🚀 Pump ($500K)</button>
+      </div>
+      <h3 style="font-size:14px; color:#ff7b72; margin-bottom:8px;">💻 Contratos de Hackeo y Sabotaje</h3>
+      <select id="hackBotSelect" style="width:100%; background:#0d1117; color:white; border:1px solid #30363d; padding:8px; border-radius:8px; margin-bottom:8px; font-size:12px;"></select>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:7px; margin-bottom:10px;">
+        <button onclick="hackearRobo()" class="dark-btn">💻 Robar 25%<br><small>($1.50M -> Te lo quedas)</small></button>
+        <button onclick="hundirRival()" style="background:#da3633; color:white; border:none; padding:8px; border-radius:8px; font-weight:bold; font-size:11px;">💀 Hundir -60%<br><small>($3.00M -> Destruye)</small></button>
+      </div>
+      <button onclick="comprarEscudo()" style="width:100%; background:#1f6feb; color:white; border:none; padding:10px; border-radius:8px; font-weight:bold; font-size:12px;" id="btnShield">🛡️ Comprar Firewall Anti-Hackers ($5.00M)</button>
+    </div>
+  </div>
+
+  <div id="tab-chat" class="card hidden">
+    <select id="botSelect" style="width:100%; background:#0d1117; color:white; border:1px solid #30363d; padding:8px; border-radius:8px; margin-bottom:7px; font-size:12px;"></select>
+    <div class="chat-box" id="chatBox"></div>
+    <div class="chat-actions">
+      <button class="quick-chat-btn" onclick="accionBot('pedir')">🙏 Pedir Dinero</button>
+      <button class="quick-chat-btn" onclick="accionBot('insultar')">🤬 Insultar</button>
+      <button class="quick-chat-btn" onclick="accionBot('halagar')">🤝 Elogiar</button>
+    </div>
+    <div style="display:flex; gap:6px;">
+      <input type="text" id="chatInput" placeholder="Habla con los magnates..." style="flex:1; background:#0d1117; border:1px solid #30363d; color:white; padding:8px; border-radius:8px; font-size:12px;">
+      <button onclick="enviarChatLibre()" style="background:#1f6feb; color:white; border:none; padding:0 12px; border-radius:8px; font-weight:bold;">Enviar</button>
+    </div>
+  </div>
+
+  <div id="tab-ranking" class="card hidden"><div id="rankingList"></div></div>
+
+  <div id="tab-empresa" class="card hidden">
+    <h3 style="font-size:14px; color:#58a6ff; margin-bottom:8px;">📊 Tu Historial de Magnate</h3>
+    <div class="stat-grid">
+      <div class="stat-box"><small style="color:#8b949e">⏱️ Tiempo Jugado</small><br><b id="statTime" style="color:#3fb950">00m 00s</b></div>
+      <div class="stat-box"><small style="color:#8b949e">💵 Patrimonio Total</small><br><b id="statNetWorth" style="color:#e3b341">$1.00M</b></div>
+      <div class="stat-box"><small style="color:#8b949e">🤝 Empresas Ayudadas</small><br><b id="statHelped" style="color:#58a6ff">0</b></div>
+      <div class="stat-box"><small style="color:#8b949e">💀 Empresas Hundidas</small><br><b id="statHacked" style="color:#ff7b72">0</b></div>
+    </div>
+    <h3 style="font-size:14px; color:#e3b341; margin-bottom:6px;">🪙 Tienda de Oro</h3>
+    <div id="goldShopList" style="margin-bottom:12px;"></div>
+    <h3 style="font-size:14px; color:#3fb950; margin-bottom:6px;">🏢 Mejoras de Empresa</h3>
+    <div id="upgradesList"></div>
+  </div>
+  <script>
+  let state = {
+    empresa: "Maximo Corp", dinero: 1000000, oro: 5, mult: 1.0, ingresoPasivo: 0, coinActual: 0,
+    semana: 1, dia: 1, segDia: 0, segundosJugados: 0,
+    mercadoNegro: false, firewall: false,
+    clanNombre: "Alianza Maximo", clanMiembros: [],
+    statsCarrera: { compras: 0, ventas: 0, ayudadas: 0, hundidas: 0 },
+    statsDiarias: { compras: 0, ventas: 0, elogios: 0, sabotajes: 0, mejoras: 0, suerte: 0 },
+    diariasReclamadas: [], carreraReclamadas: [],
+    cartera: [{ cant: 0, invertido: 0 }, { cant: 0, invertido: 0 }, { cant: 0, invertido: 0 }, { cant: 0, invertido: 0 }, { cant: 0, invertido: 0 }]
+  };
+
+  const kitcoins = [
+    { nombre: "Kitcoin Clásico", sym: "KTC", riesgo: "Baja", precio: 1000, vol: 0.06, hist: [980, 995, 1010, 990, 1005, 1000] },
+    { nombre: "Kitcoin Turbo", sym: "KTB", riesgo: "Media", precio: 5000, vol: 0.14, hist: [4800, 5100, 4900, 5300, 5050, 5000] },
+    { nombre: "Kitcoin Meme", sym: "KTM", riesgo: "Alta", precio: 25000, vol: 0.25, hist: [22000, 27000, 21000, 28000, 24000, 25000] },
+    { nombre: "Kitcoin Quantum", sym: "KTQ", riesgo: "Muy Alta", precio: 100000, vol: 0.38, hist: [90000, 115000, 85000, 120000, 95000, 100000] },
+    { nombre: "Kitcoin Oscuro", sym: "KTX", riesgo: "Extrema", precio: 500000, vol: 0.55, hist: [450000, 620000, 310000, 580000, 420000, 500000] }
+  ];
+
+  const nombresBots = [
+    "Apex Global", "Titan Corp", "NovaTech", "Omega Holdings", "Vortex Capital", "Quantum Trade", "CyberCore", "Alpha Ventures", "Stellar Group", "Nebula Corp",
+    "Hyperion Co", "Zenith Markets", "Krypton Logic", "Orion Dynamics", "Delta Systems", "Atlas Group", "Chronos Corp", "Aether Labs", "Nexus Financial", "Valhalla Inc",
+    "Monolith Corp", "Eclipse Trade", "Solstice Group", "Infinity Labs", "Pinnacle Co", "Vanguard Corp", "Horizon Global", "Meridian Inc", "Spectra Tech", "Odyssey Group",
+    "Phoenix Capital", "Goliath Corp", "Silverline Inc", "Cobalt Labs", "Crimson Trade", "Emerald Group", "Obsidian Corp", "Stratos Co", "Tempest Labs", "Aurelia Holdings"
+  ];
+
+  const personalidades = ["Arrogante", "Generoso", "Tacaño", "Paranoico", "Ambicioso"];
+  let bots = nombresBots.map((nombre, i) => ({
+    id: i, nombre, dinero: Math.floor(300000 + Math.random() * 4200000),
+    riesgo: 0.10 + (Math.random() * 0.25), personalidad: personalidades[i % personalidades.length], relacion: 0
+  }));
+
+  const misionesDiarias = [
+    { id: 1, titulo: "Trader Activo", desc: "Compra Kitcoins 3 veces hoy", meta: 3, tipo: "compras", dinero: 1000000, oro: 3 },
+    { id: 2, titulo: "Cazador de Ganancias", desc: "Vende Kitcoins 2 veces hoy", meta: 2, tipo: "ventas", dinero: 2500000, oro: 4 },
+    { id: 3, titulo: "Diplomático", desc: "Elogia a 2 empresas hoy", meta: 2, tipo: "elogios", dinero: 3000000, oro: 5 },
+    { id: 4, titulo: "Golpe Bajo", desc: "Hackea o hunde a 1 rival hoy", meta: 1, tipo: "sabotajes", dinero: 5000000, oro: 6 },
+    { id: 5, titulo: "Expansión Rápida", desc: "Mejora 1 edificio hoy", meta: 1, tipo: "mejoras", dinero: 4000000, oro: 5 },
+    { id: 6, titulo: "Suerte Ilegal", desc: "Activa 1 Pump de Suerte hoy", meta: 1, tipo: "suerte", dinero: 6000000, oro: 7 }
+  ];
+
+  const misionesCarrera = [
+    { id: 101, titulo: "Primeras Ventas", desc: "Vende Kitcoins 10 veces", meta: 10, tipo: "ventas", oro: 10, mult: 0.5 },
+    { id: 102, titulo: "Padrino Supremo", desc: "Ayuda a 5 aliados", meta: 5, tipo: "ayudadas", oro: 12, mult: 0.5 },
+    { id: 103, titulo: "Terror del Mercado", desc: "Hunde/Hackea a 5 rivales", meta: 5, tipo: "hundidas", oro: 15, mult: 0.5 },
+    { id: 104, titulo: "Líder de Clan", desc: "Recluta 4 miembros en Clan", meta: 4, tipo: "clan", oro: 15, mult: 0.5 },
+    { id: 105, titulo: "Magnate Billonario", desc: "Llega a $1.00B", meta: 1000000000, tipo: "dinero", oro: 20, mult: 1.0 },
+    { id: 106, titulo: "Leyenda Cuatrillonaria", desc: "Llega a $1.00Qd", meta: 1e15, tipo: "dinero", oro: 50, mult: 1.5 }
+  ];
+
+  const tiendaOro = [
+    { nombre: "💰 Maletín Ejecutivo", desc: "+$5.00M al instante", costoOro: 5, premio: 5000000 },
+    { nombre: "🏦 Bóveda Suiza", desc: "+$100.00M al instante", costoOro: 15, premio: 100000000 },
+    { nombre: "🚀 Fondo Billonario", desc: "+$5.00B al instante", costoOro: 35, premio: 5000000000 }
+  ];
+
+  const mejoras = [
+    { nombre: "🖥️ Servidores Kitcoin", desc: "+$2,500/seg", costo: 250000, ganancia: 2500, nivel: 0 },
+    { nombre: "🏢 Torre Corporativa", desc: "+$12,000/seg", costo: 1200000, ganancia: 12000, nivel: 0 },
+    { nombre: "🤖 IA de Trading", desc: "+$65,000/seg", costo: 6000000, ganancia: 65000, nivel: 0 },
+    { nombre: "🏦 Banco Privado", desc: "+$350,000/seg", costo: 30000000, ganancia: 350000, nivel: 0 }
+  ];
+
+  function formatMoney(num) {
+    if (num < 1000) return "$" + num.toFixed(0);
+    const sufijos = ["", "K", "M", "B", "T", "Qd"];
+    const tier = Math.floor(Math.log10(num) / 3);
+    return "$" + (num / Math.pow(10, tier * 3)).toFixed(2) + (sufijos[tier] || "");
+  }
+    function agregarMensaje(autor, texto, clase = "", forzarBajar = false) {
+    const box = document.getElementById("chatBox");
+    const estabaAbajo = (box.scrollHeight - box.scrollTop - box.clientHeight) < 60;
+    box.innerHTML += `<div class="msg ${clase}"><b>${autor}:</b> ${texto}</div>`;
+    if (forzarBajar || estabaAbajo) box.scrollTop = box.scrollHeight;
+  }
+
+  function reclamarDiaria(idx) {
+    let m = misionesDiarias[idx];
+    if (state.diariasReclamadas.includes(m.id)) return;
+    if (state.statsDiarias[m.tipo] < m.meta) return alert("Aún no completas esta misión diaria.");
+    state.diariasReclamadas.push(m.id);
+    state.dinero += m.dinero; state.oro += m.oro;
+    alert(`✅ ¡Misión Diaria Completada!\n+${formatMoney(m.dinero)} y +${m.oro}🪙 Oro.`);
+    actualizarUI();
+  }
+
+  function reclamarCarrera(idx) {
+    let m = misionesCarrera[idx];
+    if (state.carreraReclamadas.includes(m.id)) return;
+    let prog = m.tipo === "dinero" ? state.dinero : (m.tipo === "clan" ? state.clanMiembros.length : state.statsCarrera[m.tipo]);
+    if (prog < m.meta) return alert("Aún no cumples el objetivo de carrera.");
+    state.carreraReclamadas.push(m.id);
+    state.oro += m.oro;
+    state.mult = parseFloat((state.mult + m.mult).toFixed(1));
+    alert(`🏆 ¡Logro de Carrera Desbloqueado!\n+${m.oro}🪙 Oro y Multiplicador subió a ${state.mult}x.`);
+    actualizarUI();
+  }
+
+  function canjearOro(idx) {
+    let item = tiendaOro[idx];
+    if (state.oro < item.costoOro) return alert(`Necesitas ${item.costoOro}🪙 Monedas de Oro.`);
+    state.oro -= item.costoOro; state.dinero += item.premio;
+    alert(`🪙 ¡Canje exitoso! Recibiste +${formatMoney(item.premio)}.`);
+    actualizarUI();
+  }
+
+  // CLAN / ALIANZA
+  function reclutarBot() {
+    if (state.clanMiembros.length >= 7) return alert("Tu clan ya está lleno (8/8 miembros con vos).");
+    if (state.dinero < 500000) return alert("Necesitas $500.00K para reclutar a un miembro.");
+    let idBot = parseInt(document.getElementById("recruitSelect").value);
+    if (state.clanMiembros.includes(idBot)) return alert("Esta empresa ya está en tu clan.");
+    state.dinero -= 500000;
+    state.clanMiembros.push(idBot);
+    bots[idBot].relacion = Math.min(100, bots[idBot].relacion + 40);
+    state.statsCarrera.ayudadas++;
+    alert(`🛡️ ¡${bots[idBot].nombre} se unió a ${state.clanNombre}! Ahora te donará ganancias y no te atacará.`);
+    actualizarUI();
+  }
+
+  function editarClan() {
+    let n = prompt("Nombre de tu Clan / Alianza:", state.clanNombre);
+    if (n && n.trim()) { state.clanNombre = n.trim().substring(0, 20); actualizarUI(); }
+  }
+
+  // MERCADO NEGRO
+  function desbloquearMercadoNegro() {
+    if (state.dinero < 500000) return alert("Necesitas $500.00K para pagar el acceso al Mercado Negro.");
+    state.dinero -= 500000; state.mercadoNegro = true;
+    alert("🕶️ ¡Bienvenido al Mercado Negro! Ya puedes contratar hackers y manipular monedas.");
+    actualizarUI();
+  }
+
+  let suerteActiva = -1, tiempoSuerte = 0, chatAbierto = false;
+
+  function activarSuerteCoin() {
+    if (state.dinero < 500000) return alert("Necesitas $500.00K.");
+    state.dinero -= 500000;
+    suerteActiva = parseInt(document.getElementById("luckCoinSelect").value);
+    tiempoSuerte = 10; state.statsDiarias.suerte++;
+    alert(`🚀 ¡Pump Ilegal activado en ${kitcoins[suerteActiva].sym} por 15 segundos!`);
+    actualizarUI();
+  }
+
+  function hackearRobo() {
+    if (state.dinero < 1500000) return alert("Necesitas $1.50M para contratar este hackeo.");
+    let b = bots[document.getElementById("hackBotSelect").value];
+    if (state.clanMiembros.includes(b.id)) return alert("No puedes hackear a un miembro de tu propio Clan.");
+    state.dinero -= 1500000;
+    let robado = Math.floor(b.dinero * 0.25);
+    b.dinero = Math.max(50000, b.dinero - robado);
+    state.dinero += robado; b.relacion -= 40;
+    state.statsCarrera.hundidas++; state.statsDiarias.sabotajes++;
+    alert(`💻 ¡HACKEO EXITOSO! Le robaste ${formatMoney(robado)} a ${b.nombre}.`);
+    agregarMensaje("🕶️ ANONYMOUS", `<b>Alerta de brecha:</b> Alguien drenó ${formatMoney(robado)} de las cuentas de ${b.nombre}.`, "bot-angry", true);
+    actualizarUI();
+  }
+
+  function hundirRival() {
+    if (state.dinero < 3000000) return alert("Necesitas $3.00M.");
+    let b = bots[document.getElementById("hackBotSelect").value];
+    if (state.clanMiembros.includes(b.id)) return alert("No puedes hundir a un miembro de tu Clan.");
+    state.dinero -= 3000000;
+    b.dinero = Math.max(50000, b.dinero * 0.40);
+    b.relacion -= 60; state.statsCarrera.hundidas++; state.statsDiarias.sabotajes++;
+    alert(`💀 ¡EMPRESA HUNDIDA! ${b.nombre} perdió el 60% de su capital.`);
+    agregarMensaje(b.nombre, `<b>¡Maldito ${state.empresa}!</b> Nos destruyeron con noticias falsas y caímos a ${formatMoney(b.dinero)} 🤬`, "bot-angry", true);
+    actualizarUI();
+  }
+
+  function comprarEscudo() {
+    if (state.firewall) return alert("Ya tienes el Firewall activo.");
+    if (state.dinero < 5000000) return alert("Necesitas $5.00M.");
+    state.dinero -= 5000000; state.firewall = true;
+    alert("🛡️ ¡Firewall Anti-Hackers activado! Ningún rival podrá sabotear tus monedas.");
+    actualizarUI();
+  }
+
+  function cargarSelectorBots() {
+    const sel = document.getElementById("botSelect");
+    if (!sel) return;
+    sel.innerHTML = "";
+    bots.forEach((b, i) => sel.innerHTML += `<option value="${i}">${b.nombre} (${b.personalidad}) - ${formatMoney(b.dinero)}</option>`);
+  }
+
+  function accionBot(tipo) {
+    let b = bots[document.getElementById("botSelect").value];
+    if (tipo === "insultar") {
+      agregarMensaje(state.empresa + " (Tú)", `¡Oye ${b.nombre}, tu empresa es una basura! 🤬`, "me", true);
+      b.relacion -= 35;
+      setTimeout(() => {
+        agregarMensaje(b.nombre, `<b>Insultar no cambia los números.</b> Tengo ${formatMoney(b.dinero)}. Enfócate en operar mejor.`, "bot-angry", true);
+        if (b.relacion <= -50 && !state.firewall && !state.clanMiembros.includes(b.id)) {
+          let c = kitcoins[state.coinActual];
+          c.precio = Math.max(50, c.precio * 0.75);
+          agregarMensaje("⚠️ ALERTA MERCADO", `<b>${b.nombre} liquidó posiciones</b> y tumbó ${c.sym} un -25%.`, "bot-angry", true);
+        }
+      }, 600);
+    } else if (tipo === "halagar") {
+      agregarMensaje(state.empresa + " (Tú)", `Respeto mucho a ${b.nombre}, son los reyes del mercado 🤝`, "me", true);
+      b.relacion = Math.min(100, b.relacion + 15);
+      state.statsDiarias.elogios++;
+      setTimeout(() => agregarMensaje(b.nombre, `<b>Alianza aceptada.</b> Confianza en +${b.relacion}.`, "bot-friendly", true), 600);
+    } else if (tipo === "pedir") {
+      agregarMensaje(state.empresa + " (Tú)", `Hermano ${b.nombre}, ¿me prestas capital para invertir? 🙏`, "me", true);
+      setTimeout(() => {
+        if (state.dinero >= b.dinero) {
+          agregarMensaje(b.nombre, `<b>¿Me pides dinero teniendo tú más que yo?</b> 😂`, "bot-angry", true);
+        } else if (b.relacion < -10 || b.personalidad === "Tacaño") {
+          agregarMensaje(b.nombre, `<b>Solicitud rechazada.</b> Financiar a ${state.empresa} es mal negocio.`, "bot-angry", true);
+        } else if (b.dinero > 500000 && (b.relacion >= 20 || b.personalidad === "Generoso" || state.dinero < 200000)) {
+          let regalo = Math.floor(b.dinero * 0.15);
+          b.dinero -= regalo; state.dinero += regalo; b.relacion -= 15;
+          agregarMensaje(b.nombre, `<b>Inyección aprobada: ${formatMoney(regalo)}.</b> Úsalo con cabeza. 💸`, "bot-friendly", true);
+          actualizarUI();
+        } else {
+          agregarMensaje(b.nombre, `<b>Sin liquidez libre ahora mismo.</b> Todo está en Kitcoins.`, "", true);
+        }
+      }, 700);
+    }
+  }
+
+  function limpiarTexto(str) {
+    return str.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+      .replace(/0/g, "o").replace(/1/g, "i").replace(/3/g, "e").replace(/4/g, "a").replace(/@/g, "a").replace(/\$/g, "s")
+      .replace(/(.)\1{2,}/g, "$1");
+  }
+
+  function enviarChatLibre() {
+    let inp = document.getElementById("chatInput");
+    let txt = inp.value.trim();
+    if (!txt) return;
+    let limpio = limpiarTexto(txt);
+    inp.value = "";
+
+    let mencionado = bots.find(b => {
+      let corto = limpiarTexto(b.nombre.split(" ")[0]);
+      return limpio.includes(limpiarTexto(b.nombre)) || (corto.length > 3 && limpio.includes(corto));
+    });
+    if (mencionado) document.getElementById("botSelect").value = mencionado.id;
+
+    const insultos = ["basura","tonto","idiota","pobre","manco","imbecil","estupido","rata","maldito","perdedor","asqueroso","pendejo","cabron","mierda","puto","puta","verga","culo","marica","maricon","gilipollas","capullo","boludo","pelotudo","forro","huevon","weon","gonorrea","malparido","carechimba","carepicha","hijueputa","hdp","ctm","ptm","alv","mamaguevo","mmg","cojudo","baboso","tarado","subnormal","retrasado","inutil","fracasado","payaso","ridiculo","cerdo","perro","zorra","bastardo","infeliz","miserable","lamebotas","estafador","ladron","corrupto","feo","bruto","animal","bestia","burro","ignorante","patetico","mediocre","escoria","mugroso"];
+    if (insultos.some(pal => limpio.includes(pal)) || txt.includes("🤬") || txt.includes("🖕")) return accionBot("insultar");
+
+    const dinero = ["dinero","presta","regala","ayuda","plata","millon","feria","varo","lana","lucas","pavos","dolar","efectivo","caridad","quiebra","bancarrota"];
+    if (dinero.some(pal => limpio.includes(pal)) || txt.includes("🙏") || txt.includes("💸")) return accionBot("pedir");
+
+    const elogio = ["crack","mejor","amigo","genio","rey","jefe","maestro","pro","idolo","amo","grande","titan","dios","respeto","bueno"];
+    if (elogio.some(pal => limpio.includes(pal)) || txt.includes("🤝") || txt.includes("👑")) return accionBot("halagar");
+
+    agregarMensaje(state.empresa + " (Tú)", txt, "me", true);
+    let b1 = mencionado || bots[document.getElementById("botSelect").value];
+    let rankActual = document.getElementById("myRankBadge").innerText;
+
+    setTimeout(() => {
+      if (limpio.includes("callen") || limpio.includes("silencio") || limpio.includes("callate")) {
+        b1.relacion -= 15;
+        agregarMensaje(b1.nombre, `<b>No puedes silenciar el mercado.</b> Vas en el puesto ${rankActual}.`, "bot-angry", true);
+      } else if (limpio.includes("comprar") || limpio.includes("cual") || limpio.includes("consejo") || limpio.includes("sube")) {
+        let mejor = kitcoins.reduce((prev, curr) => (curr.precio < prev.precio ? curr : prev));
+        agregarMensaje(b1.nombre, `<b>Mi recomendación directa:</b> Revisa <b>${mejor.nombre} (${mejor.sym})</b> en ${formatMoney(mejor.precio)}.`, "bot-friendly", true);
+      } else if (txt.includes("?")) {
+        agregarMensaje(b1.nombre, `<b>Analizando tu pregunta:</b> Con ${formatMoney(state.dinero)} (Puesto ${rankActual}), diversifica entre KTC y KTX.`, "", true);
+      } else {
+        agregarMensaje(b1.nombre, `<b>Entendido, ${state.empresa}.</b> Tomo nota de "${txt}". Sigo operando con ${formatMoney(b1.dinero)}.`, "", true);
+      }
+    }, 650);
+  }
+
+  function setMonto(val) { document.getElementById("investInput").value = Math.max(100, val); }
+  function comprarKitcoin() {
+    let monto = parseFloat(document.getElementById("investInput").value);
+    if (isNaN(monto) || monto <= 0 || monto > state.dinero) return alert("Monto inválido o sin saldo.");
+    let c = kitcoins[state.coinActual];
+    state.dinero -= monto; state.cartera[state.coinActual].cant += (monto / c.precio); state.cartera[state.coinActual].invertido += monto;
+    state.statsCarrera.compras++; state.statsDiarias.compras++;
+    actualizarUI();
+  }
+  function venderKitcoin() {
+    let item = state.cartera[state.coinActual];
+    if (item.cant <= 0) return alert("No tienes de esta Kitcoin.");
+    let bruta = item.cant * kitcoins[state.coinActual].precio;
+    let extra = Math.max(0, bruta - item.invertido) * (state.mult - 1);
+    state.dinero += (bruta + extra); item.cant = 0; item.invertido = 0;
+    state.statsCarrera.ventas++; state.statsDiarias.ventas++;
+    actualizarUI();
+  }
+  function comprarMejora(idx) {
+    let m = mejoras[idx];
+    if (state.dinero < m.costo) return alert("Necesitas " + formatMoney(m.costo));
+    state.dinero -= m.costo; m.nivel++; state.ingresoPasivo += m.ganancia; m.costo = Math.floor(m.costo * 1.45);
+    state.statsDiarias.mejoras++;
+    actualizarUI();
+  }
+  function editarEmpresa() {
+    let n = prompt("Nombre de tu empresa:", state.empresa);
+    if (n && n.trim()) { state.empresa = n.trim().substring(0, 18); actualizarUI(); }
+  }
+  function calcularPatrimonio() {
+    let total = state.dinero;
+    state.cartera.forEach((item, i) => total += item.cant * kitcoins[i].precio);
+    return total;
+  }
+
+  function dibujarGrafica() {
+    const canvas = document.getElementById("kitChart"), ctx = canvas.getContext("2d"), data = kitcoins[state.coinActual].hist;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    let min = Math.min(...data) * 0.96, max = Math.max(...data) * 1.04;
+    ctx.strokeStyle = data[data.length - 1] >= data[data.length - 2] ? "#3fb950" : "#f85149";
+    ctx.lineWidth = 3; ctx.beginPath();
+    data.forEach((val, idx) => {
+      let x = (idx / (data.length - 1)) * canvas.width;
+      let y = canvas.height - ((val - min) / (max - min)) * (canvas.height - 20) - 10;
+      idx === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+  }
+    function formatTime(seg) {
+    let h = Math.floor(seg / 3600), m = Math.floor((seg % 3600) / 60), s = seg % 60;
+    return (h > 0 ? h + "h " : "") + (m < 10 ? "0" : "") + m + "m " + (s < 10 ? "0" : "") + s + "s";
+  }
+
+  function actualizarUI() {
+    document.getElementById("companyName").innerText = state.empresa;
+    document.getElementById("moneyDisplay").innerText = formatMoney(state.dinero);
+    document.getElementById("passiveDisplay").innerText = "+" + formatMoney(state.ingresoPasivo * state.mult) + "/seg";
+    document.getElementById("goldDisplay").innerText = state.oro;
+    document.getElementById("multDisplay").innerText = state.mult.toFixed(1) + "x";
+    document.getElementById("calendarDisplay").innerText = `📅 Sem ${state.semana} • Día ${state.dia}`;
+
+    const cList = document.getElementById("coinsList"); cList.innerHTML = "";
+    kitcoins.forEach((c, i) => {
+      let sube = c.precio >= c.hist[c.hist.length - 2];
+      cList.innerHTML += `<div class="coin-btn ${state.coinActual === i ? 'selected' : ''}" onclick="state.coinActual=${i}; actualizarUI()">
+        <span style="color:#e3b341; font-weight:bold; display:block;">$ ${c.sym}</span>
+        <span style="color:${sube ? '#3fb950' : '#f85149'}; font-size:11px; font-weight:bold;">${formatMoney(c.precio)}</span>
+      </div>`;
+    });
+
+    let c = kitcoins[state.coinActual], prev = c.hist[c.hist.length - 2], diff = ((c.precio - prev) / prev) * 100;
+    document.getElementById("coinTitle").innerText = `🪙 ${c.nombre} (${c.sym})`;
+    document.getElementById("coinVol").innerText = "Volatilidad: " + c.riesgo;
+    document.getElementById("coinPrice").innerText = formatMoney(c.precio);
+    document.getElementById("coinPrice").style.color = diff >= 0 ? "#3fb950" : "#f85149";
+    document.getElementById("coinDiff").innerText = (diff >= 0 ? "+" : "") + diff.toFixed(1) + "%";
+    document.getElementById("coinDiff").style.color = diff >= 0 ? "#3fb950" : "#f85149";
+
+    let item = state.cartera[state.coinActual], valActual = item.cant * c.precio, pnl = valActual - item.invertido;
+    document.getElementById("ownedCoins").innerText = item.cant.toFixed(2) + " " + c.sym;
+    document.getElementById("ownedVal").innerText = formatMoney(valActual);
+    document.getElementById("pnlText").innerHTML = item.cant > 0 ? `<b style="color:${pnl >= 0 ? '#3fb950' : '#f85149'}">(${pnl >= 0 ? '+' : ''}${formatMoney(pnl)})</b>` : "";
+
+    const dList = document.getElementById("dailyMissionsList"); dList.innerHTML = "";
+    misionesDiarias.forEach((m, idx) => {
+      let rec = state.diariasReclamadas.includes(m.id), prog = state.statsDiarias[m.tipo], lista = prog >= m.meta;
+      dList.innerHTML += `<div class="upg-item">
+        <div><b>${m.titulo}</b> (${Math.min(prog, m.meta)}/${m.meta})<br><small style="color:#8b949e">${m.desc}</small><br><small style="color:#e3b341">+${formatMoney(m.dinero)} | +${m.oro}🪙</small></div>
+        <button class="${rec ? 'amt-btn' : (lista ? 'buy-upg' : 'amt-btn')}" onclick="reclamarDiaria(${idx})">${rec ? '✅' : (lista ? 'Cobrar' : '...')}</button>
+      </div>`;
+    });
+
+    const carList = document.getElementById("careerMissionsList"); carList.innerHTML = "";
+    misionesCarrera.forEach((m, idx) => {
+      let rec = state.carreraReclamadas.includes(m.id);
+      let prog = m.tipo === "dinero" ? state.dinero : (m.tipo === "clan" ? state.clanMiembros.length : state.statsCarrera[m.tipo]);
+      let lista = prog >= m.meta;
+      let txtP = m.tipo === "dinero" ? `${formatMoney(Math.min(prog, m.meta))}/${formatMoney(m.meta)}` : `${Math.min(prog, m.meta)}/${m.meta}`;
+      carList.innerHTML += `<div class="upg-item">
+        <div><b>${m.titulo}</b> (${txtP})<br><small style="color:#8b949e">${m.desc}</small><br><small style="color:#58a6ff">+${m.oro}🪙 | +${m.mult}x Mult</small></div>
+        <button class="${rec ? 'amt-btn' : (lista ? 'buy-upg' : 'amt-btn')}" onclick="reclamarCarrera(${idx})">${rec ? '✅' : (lista ? 'Cobrar' : '...')}</button>
+      </div>`;
+    });
+
+    document.getElementById("clanNameDisplay").innerText = "🛡️ " + state.clanNombre;
+    document.getElementById("clanCount").innerText = `${state.clanMiembros.length + 1}/8`;
+    let poderClan = calcularPatrimonio();
+    const cMemList = document.getElementById("clanMembersList");
+    cMemList.innerHTML = `<div class="rank-row me"><b>👑 ${state.empresa} (Líder)</b><b style="color:#3fb950">${formatMoney(calcularPatrimonio())}</b></div>`;
+    state.clanMiembros.forEach(id => {
+      let b = bots[id]; poderClan += b.dinero;
+      cMemList.innerHTML += `<div class="rank-row"><span>🛡️ ${b.nombre}</span><span style="color:#3fb950">${formatMoney(b.dinero)}</span></div>`;
+    });
+    document.getElementById("clanPowerDisplay").innerText = formatMoney(poderClan);
+
+    document.getElementById("darkLockedView").classList.toggle("hidden", state.mercadoNegro);
+    document.getElementById("darkUnlockedView").classList.toggle("hidden", !state.mercadoNegro);
+    if (state.firewall) document.getElementById("btnShield").innerText = "🛡️ Firewall Anti-Hackers ACTIVO ✅";
+
+    document.getElementById("statTime").innerText = formatTime(state.segundosJugados);
+    document.getElementById("statNetWorth").innerText = formatMoney(calcularPatrimonio());
+    document.getElementById("statHelped").innerText = state.statsCarrera.ayudadas;
+    document.getElementById("statHacked").innerText = state.statsCarrera.hundidas;
+
+    const gList = document.getElementById("goldShopList"); gList.innerHTML = "";
+    tiendaOro.forEach((g, idx) => {
+      gList.innerHTML += `<div class="upg-item">
+        <div><b>${g.nombre}</b><br><small style="color:#8b949e">${g.desc}</small></div>
+        <button class="gold-btn" onclick="canjearOro(${idx})">${g.costoOro} 🪙</button>
+      </div>`;
+    });
+
+    const uList = document.getElementById("upgradesList"); uList.innerHTML = "";
+    mejoras.forEach((m, idx) => {
+      uList.innerHTML += `<div class="upg-item">
+        <div><b>${m.nombre} (Nvl.${m.nivel})</b><br><small style="color:#8b949e">${m.desc}</small></div>
+        <button class="buy-upg" onclick="comprarMejora(${idx})">${formatMoney(m.costo)}</button>
+      </div>`;
+    });
+
+    let tabla = [{ nombre: state.empresa + " (TÚ)", dinero: calcularPatrimonio(), esJugador: true }];
+    bots.forEach(b => tabla.push({ nombre: b.nombre, dinero: b.dinero, esJugador: false }));
+    tabla.sort((a, b) => b.dinero - a.dinero);
+    const rList = document.getElementById("rankingList"); rList.innerHTML = "";
+    tabla.forEach((emp, idx) => {
+      if (emp.esJugador) document.getElementById("myRankBadge").innerText = "#" + (idx + 1);
+      rList.innerHTML += `<div class="rank-row ${emp.esJugador ? 'me' : ''}">
+        <div><b style="color:#e3b341;">#${idx + 1}</b> <b>${emp.nombre}</b></div>
+        <div style="color:#3fb950; font-weight:bold;">${formatMoney(emp.dinero)}</div>
+      </div>`;
+    });
+    dibujarGrafica();
+  }
+    function verTab(tab, btn) {
+    ["mercado", "misiones", "clan", "oscuro", "chat", "ranking", "empresa"].forEach(t => document.getElementById("tab-" + t).classList.add("hidden"));
+    document.getElementById("tab-" + tab).classList.remove("hidden");
+    document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    chatAbierto = (tab === "chat");
+    if (chatAbierto) { cargarSelectorBots(); pensarYHablarBot(); }
+    actualizarUI();
+  }
+
+  function pensarYHablarBot() {
+    if (!chatAbierto) return;
+    let ordenados = [...bots].sort((a, b) => b.dinero - a.dinero);
+    let b = bots[Math.floor(Math.random() * bots.length)];
+    let puesto = ordenados.findIndex(x => x.id === b.id) + 1;
+    let c = kitcoins[Math.floor(Math.random() * kitcoins.length)];
+    let cambio = ((c.precio - c.hist[c.hist.length - 2]) / c.hist[c.hist.length - 2]) * 100;
+    let rival = bots[Math.floor(Math.random() * bots.length)];
+    while (rival.id === b.id) rival = bots[Math.floor(Math.random() * bots.length)];
+
+    let pensamiento = "", estilo = "";
+    if (b.relacion <= -25 && Math.random() < 0.4) {
+      pensamiento = `<b>No olvido tu falta de respeto, ${state.empresa}.</b> Estoy en el puesto #${puesto} con ${formatMoney(b.dinero)}.`;
+      estilo = "bot-angry";
+    } else if (cambio > 8) {
+      pensamiento = `<b>Subida fuerte en ${c.sym} (+${cambio.toFixed(1)}%).</b> Mi capital alcanzó ${formatMoney(b.dinero)} 📈`;
+      estilo = "bot-friendly";
+    } else if (cambio < -8) {
+      pensamiento = `<b>Caída brusca en ${c.sym} (${cambio.toFixed(1)}%).</b> @${rival.nombre}, ¿vendiste a tiempo? 💀`;
+      estilo = "bot-angry";
+    } else {
+      pensamiento = `<b>Analizando el mercado:</b> ${c.nombre} cotiza en ${formatMoney(c.precio)}. @${rival.nombre} ¿entras o esperas?`;
+    }
+    agregarMensaje(`${b.nombre} [#${puesto}]`, pensamiento, estilo, false);
+  }
+
+  setInterval(() => {
+    state.segundosJugados++;
+    state.segDia++;
+    if (state.segDia >= 120) {
+      state.segDia = 0; state.dia++;
+      state.statsDiarias = { compras: 0, ventas: 0, elogios: 0, sabotajes: 0, mejoras: 0, suerte: 0 };
+      state.diariasReclamadas = [];
+      if (state.dia > 7) {
+        state.dia = 1; state.semana++;
+        let premioOro = 10 + (state.clanMiembros.length * 3);
+        state.oro += premioOro;
+        alert(`🎁 ¡FIN DE SEMANA! Tu Clan "${state.clanNombre}" abrió el Cofre Semanal y ganaste +${premioOro}🪙 Monedas de Oro.`);
+      }
+    }
+  }, 1000);
+
+  setInterval(() => {
+    kitcoins.forEach((c, idx) => {
+      if (tiempoSuerte > 0 && idx === suerteActiva) c.precio *= 1.18;
+      else {
+        let cambio = (Math.random() * 2 - 0.96) * c.vol;
+        if (Math.random() < 0.08) cambio *= 2.3;
+        c.precio = Math.max(50, c.precio * (1 + cambio));
+      }
+      c.hist.push(c.precio);
+      if (c.hist.length > 22) c.hist.shift();
+    });
+    if (tiempoSuerte > 0) { tiempoSuerte--; if (tiempoSuerte === 0) suerteActiva = -1; }
+
+    bots.forEach(b => {
+      let jugada = (Math.random() * 2 - 0.95) * b.riesgo;
+      b.dinero = Math.max(50000, b.dinero * (1 + jugada));
+    });
+
+    let tributoClan = state.clanMiembros.reduce((acc, id) => acc + (bots[id].dinero * 0.0005), 0);
+    state.dinero += ((state.ingresoPasivo + tributoClan) * state.mult * 1.5);
+
+    ["recruitSelect", "hackBotSelect"].forEach(selId => {
+      const s = document.getElementById(selId);
+      if (s && s.options.length === 0) bots.forEach((b, i) => s.innerHTML += `<option value="${i}">${b.nombre} - ${formatMoney(b.dinero)}</option>`);
+      else if (s) bots.forEach((b, i) => { if (s.options[i]) s.options[i].text = `${b.nombre} - ${formatMoney(b.dinero)}`; });
+    });
+
+    if (state.dinero < 100 && calcularPatrimonio() < 100) {
+      state.dinero += 500000;
+      alert("🏦 ¡BANCARROTA! El Banco Central te dio $500,000 ($500.00K) de rescate.");
+    }
+    actualizarUI();
+  }, 1500);
+
+  setInterval(() => { if (chatAbierto) pensarYHablarBot(); }, 8000);
+
+  const guardado = localStorage.getItem("magnate_kitcoins_imperio");
+  if (guardado) {
+    const d = JSON.parse(guardado);
+    Object.assign(state, d.state);
+    d.bots.forEach((bSave, i) => { if (bots[i]) Object.assign(bots[i], bSave); });
+    d.mejoras.forEach((mSave, i) => { if (mejoras[i]) Object.assign(mejoras[i], mSave); });
+  }
+  setInterval(() => {
+    localStorage.setItem("magnate_kitcoins_imperio", JSON.stringify({ state, bots, mejoras }));
+  }, 2000);
+
+  cargarSelectorBots();
+  actualizarUI();
+</script>
+</body>
+</html>
